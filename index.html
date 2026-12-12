@@ -438,3 +438,27 @@
         let productosHtml = '';
         pedido.productos.forEach(p => {
           productosHtml += `<li>${p.cantidad}x ${p.nombre}<
+
+    comandos.push(encoder.encode("--------------------------------\n"));
+        
+        comandos.push(new Uint8Array([0x1B, 0x45, 0x01]));
+        comandos.push(encoder.encode(`TOTAL:    $${total}\n`));
+        comandos.push(new Uint8Array([0x1B, 0x45, 0x00]));
+        
+        comandos.push(encoder.encode("--------------------------------\n"));
+        comandos.push(encoder.encode(`PAGO: ${pago}\n`));
+        comandos.push(encoder.encode(`NOTAS: ${notas}\n`));
+        
+        comandos.push(new Uint8Array([0x1B, 0x61, 0x01]));
+        comandos.push(encoder.encode("================================\n"));
+        comandos.push(encoder.encode("¡Buen provecho!\n\n\n\n"));
+
+        comandos.push(new Uint8Array([0x1D, 0x56, 0x41, 0x10]));
+
+        // Enviar a impresora
+        const CHUNK_SIZE = 20;
+        for (const comando of comandos) {
+          for (let i = 0; i < comando.length; i += CHUNK_SIZE) {
+            const chunk = comando.slice(i, i + CHUNK_SIZE);
+            await characteristic.writeValue(chunk);
+            await new
